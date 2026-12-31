@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `createTestHarness` with isolated queues, workers and flows, automatic cleanup and `runJob`.
 - `waitForJob`, `waitForJobState`, `waitForEvent`, `waitForIdle` and `waitForFlow`.
+- `waitForJobState` rejects with `JobFailedError` as soon as the job has failed for good, unless `'failed'` is one of the expected states.
 - `processAll` to process a queue in place.
 - `skipDelays`, `promoteDelayed` and `runScheduledJob` to test delays, backoff and job schedulers without waiting.
 - `simulateWorkerCrash` to test that a job survives a worker that died, before or after its work was done.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { waitForJobState, WaitTimeoutError } from '../src/index.js';
+import { JobFailedError, waitForJobState, WaitTimeoutError } from '../src/index.js';
 import { createGate, createQueue, sleep, startWorker } from './setup.js';
 
 describe('waitForJobState', () => {
@@ -32,6 +32,52 @@ describe('waitForJobState', () => {
     const job = await waitForJobState(queue, 'any-1', ['completed', 'failed']);
 
     expect(await job.isFailed()).toBe(true);
+  });
+
+  it('rejects at once when the job has failed for good', async () => {
+    const queue = createQueue();
+    startWorker(queue, () => Promise.reject(new Error('card declined')));
+    const job = await queue.add('charge', {}, { attempts: 2 });
+
+    const waiting = waitForJobState(queue, job, ['delayed', 'completed']);
+
+    await expect(waiting).rejects.toThrow(JobFailedError);
+    await expect(waiting).rejects.toMatchObject({
+      jobId: job.id,
+      failedReason: 'card declined',
+      attemptsMade: 2,
+    });
+  });
+
+  it('rejects at once when the failed job was removed by removeOnFail', async () => {
+    const queue = createQueue();
+    startWorker(queue, () => Promise.reject(new Error('card declined')));
+    const job = await queue.add('charge', {}, { removeOnFail: true });
+
+    await expect(waitForJobState(queue, job, 'completed')).rejects.toMatchObject({
+      name: 'JobFailedError',
+      failedReason: 'card declined',
+    });
+  });
+
+  it('keeps waiting for a failed job that was retried', async () => {
+    const queue = createQueue();
+    const gate = createGate();
+    let runs = 0;
+    startWorker(queue, async () => {
+      runs += 1;
+      if (runs === 1) throw new Error('first run');
+      await gate.opened;
+    });
+    const added = await queue.add('flaky', {});
+    const failed = await waitForJobState(queue, added, 'failed');
+    await failed.retry();
+
+    const waiting = waitForJobState(queue, added, 'completed');
+    await waitForJobState(queue, added, 'active');
+    gate.open();
+
+    expect(await (await waiting).isCompleted()).toBe(true);
   });
 
   it('times out with the expected and the current state', async () => {

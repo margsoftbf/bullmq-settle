@@ -125,7 +125,6 @@ Most helpers poll Redis for the current state instead of listening for events, s
 The version is 0.x: the library works and is tested, but names and options may still change.
 
 - First release on npm.
-- `waitForJobState` that stops early when the job has already failed for good.
 - Exact rate limit messages that know the `limiter` of the worker.
 - Tests on a Redis Cluster with several nodes.
 - Support for the PostgreSQL backend of BullMQ 6.
