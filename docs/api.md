@@ -73,7 +73,7 @@ const job = await waitForJobState(queue, jobOrId, 'delayed');
 const finished = await waitForJobState(queue, jobOrId, ['completed', 'failed']);
 ```
 
-Resolves with the fresh job.
+Resolves with the fresh job. Rejects with `JobFailedError` as soon as the job has failed for good, unless `'failed'` is one of the expected states. To wait for a failed job that runs again, call `job.retry()` first.
 
 ### `waitForEvent`
 
