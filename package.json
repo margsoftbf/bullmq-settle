@@ -1,0 +1,113 @@
+{
+  "name": "bullmq-settle",
+  "version": "0.1.0",
+  "description": "Test BullMQ queues on a real Redis: wait for jobs, flows and idle queues, skip delays, run processors and get readable errors.",
+  "keywords": [
+    "bullmq",
+    "queue",
+    "redis",
+    "testing",
+    "integration-tests",
+    "vitest",
+    "jest"
+  ],
+  "license": "MIT",
+  "author": "Marcin Garski",
+  "homepage": "https://github.com/margsoftbf/bullmq-settle#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margsoftbf/bullmq-settle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/margsoftbf/bullmq-settle/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./vitest": {
+      "import": {
+        "types": "./dist/vitest.d.ts",
+        "default": "./dist/vitest.js"
+      },
+      "require": {
+        "types": "./dist/vitest.d.cts",
+        "default": "./dist/vitest.cjs"
+      }
+    },
+    "./jest": {
+      "import": {
+        "types": "./dist/jest.d.ts",
+        "default": "./dist/jest.js"
+      },
+      "require": {
+        "types": "./dist/jest.d.cts",
+        "default": "./dist/jest.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:package": "node test-package/run.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:package": "publint --strict && attw --pack . --profile node16",
+    "redis:up": "docker compose up -d --wait",
+    "redis:down": "docker compose down",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run build && npm run check:package"
+  },
+  "peerDependencies": {
+    "bullmq": "^5.30.0 || ^6.0.0",
+    "expect": ">=30.0.0",
+    "vitest": ">=3.2.0"
+  },
+  "peerDependenciesMeta": {
+    "expect": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "bullmq": "^6.9.11",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "expect": "^30.5.2",
+    "ioredis": "^5.11.1",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "redis": "^6.4.0",
+    "tsdown": "^0.23.13",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
