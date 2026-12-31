@@ -1,0 +1,16 @@
+name: Feature request
+description: A queue behaviour that is hard to test today
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to test?
+      description: Describe the queue behaviour, not the API.
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: How would you like to write the test?
+      render: ts
